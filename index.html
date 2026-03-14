@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Clank Leap - Free HTML5 Game</title>
+  <meta name="description" content="Play Clank Leap - Tap to jump between rotating steampunk gears while controls randomly reverse.">
+  <meta name="theme-color" content="#1a0a2e">
+  <link rel="canonical" href="https://balinti.github.io/clank-leap/">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Clank Leap - Free HTML5 Game">
+  <meta property="og:description" content="Tap to leap between rotating steampunk gears. Time your jumps, land on the safe arc, and master polarity shifts. Free HTML5 game.">
+  <meta property="og:url" content="https://balinti.github.io/clank-leap/">
+  <meta property="og:image" content="https://balinti.github.io/clank-leap/og.png">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Clank Leap - Free HTML5 Game">
+  <meta name="twitter:description" content="Tap to leap between rotating steampunk gears. Time your jumps, land on the safe arc, and master polarity shifts.">
+  <meta name="twitter:image" content="https://balinti.github.io/clank-leap/og.png">
+
+  <!-- AdSense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4099346100621490" crossorigin="anonymous"></script>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%; height: 100%;
+      background: #0d0618;
+      display: flex; flex-direction: column;
+      align-items: center;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      color: #ccc;
+      overflow-x: hidden;
+    }
+    #gameWrapper {
+      width: 100%;
+      max-width: 420px;
+      flex-shrink: 0;
+      position: relative;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      background: #0d0618;
+    }
+    #toast {
+      position: absolute;
+      top: 12px; left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255,220,80,0.92);
+      color: #1a0a2e;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 16px;
+      border-radius: 20px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s;
+      white-space: nowrap;
+      z-index: 10;
+    }
+    #toast.show { opacity: 1; }
+    #content {
+      width: 100%;
+      max-width: 420px;
+      padding: 24px 20px 40px;
+      color: #aaa;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+    #content h2 { color: #e8c97a; font-size: 17px; margin: 20px 0 8px; }
+    #content h3 { color: #a87fff; font-size: 15px; margin: 16px 0 6px; }
+    #content p { margin-bottom: 8px; }
+    #content ul { margin: 4px 0 10px 18px; }
+    #content li { margin-bottom: 4px; }
+    #content .faq-q { color: #78d8ff; font-weight: 600; margin-top: 12px; }
+    #content .faq-a { color: #aaa; }
+  </style>
+</head>
+<body>
+<div id="gameWrapper">
+  <canvas id="c"></canvas>
+  <div id="toast"></div>
+</div>
+
+<div id="content">
+  <h2>How to Play Clank Leap</h2>
+  <p>You're a mechanical leaper bouncing between enormous steampunk gears in an endless tower. Each tap launches you from your current gear to the next one above. Your only job: land inside the <strong>glowing safe arc</strong> on each gear.</p>
+
+  <h3>Controls</h3>
+  <ul>
+    <li><strong>Tap / Click</strong> — leap to the next gear</li>
+    <li><strong>Space or Enter</strong> — same as tap (keyboard)</li>
+  </ul>
+
+  <h3>Scoring</h3>
+  <ul>
+    <li>+1 for every gear you reach</li>
+    <li>+2 bonus for a <strong>Perfect</strong> landing (center of the safe arc)</li>
+    <li>Perfect landings build a <strong>streak multiplier</strong> (×1 → ×2 → ×3)</li>
+    <li>Near-miss (barely on the edge) — you survive, but your streak resets</li>
+    <li>Land outside the safe arc or on a <strong>hazard wedge</strong> (broken tooth) and it's game over</li>
+  </ul>
+
+  <h3>Polarity Gears</h3>
+  <ul>
+    <li><strong>Red gear</strong> — flips the rotation direction for the next several gears</li>
+    <li><strong>Blue gear</strong> — normalises rotation (clears the flip)</li>
+    <li>Polarity is telegraphed in advance — watch the ring colour on the next gear</li>
+  </ul>
+
+  <h3>Difficulty Curve</h3>
+  <p>Gears rotate faster and safe arcs shrink as your score climbs. Hazard wedges (broken teeth that instantly kill) start appearing around score 60. Polarity-flip patterns become more complex after score 40.</p>
+
+  <h2>Tips &amp; Tricks</h2>
+  <ul>
+    <li>Watch where the safe arc <em>will be</em>, not where it is now — time your tap early.</li>
+    <li>Perfect landings are key: the ×3 multiplier turns every gear into 3 points.</li>
+    <li>Red polarity gears are actually easier once you internalize the flip — the safe arc is larger than you think.</li>
+    <li>After a near-miss, take a breath. The next gear will be slightly more forgiving.</li>
+    <li>Screen shake on death is a cue to slow down mentally — the gears won't speed up until after the next jump.</li>
+    <li>The first three jumps are intentionally forgiving — use them to feel the rotation speed.</li>
+  </ul>
+
+  <h2>Frequently Asked Questions</h2>
+
+  <p class="faq-q">Is Clank Leap free to play?</p>
+  <p class="faq-a">Yes — completely free, no downloads, no accounts. Just tap and play in your browser.</p>
+
+  <p class="faq-q">Does it work on mobile?</p>
+  <p class="faq-a">Yes. Clank Leap is built with responsive Canvas 2D and works on any modern smartphone or tablet. Touch controls are first-class.</p>
+
+  <p class="faq-q">How is the high score saved?</p>
+  <p class="faq-a">Your best score is saved locally in your browser's localStorage. It persists between sessions on the same device without any server or account.</p>
+
+  <p class="faq-q">What are polarity gears?</p>
+  <p class="faq-a">Polarity gears are special gears marked with a coloured ring. Red polarity gears reverse the rotation direction of the following gears. Blue polarity gears reset it back to normal. You always see the next gear's type before you jump, so the mechanic is fair.</p>
+
+  <p class="faq-q">What is a hazard wedge?</p>
+  <p class="faq-a">At higher scores, some gears have a broken-tooth segment marked in dark orange. Landing on a hazard wedge ends the run instantly, regardless of streak. They appear as a distinct darker arc on the gear.</p>
+
+  <p class="faq-q">Can I share my score?</p>
+  <p class="faq-a">Yes — hit the Share button on the game-over screen. On mobile it uses the native share sheet. On desktop it copies a link to your clipboard so you can paste it anywhere.</p>
+
+  <p class="faq-q">Is there an end to the game?</p>
+  <p class="faq-a">No — Clank Leap is an endless climber. The difficulty asymptotically approaches a cap (fastest rotation, smallest safe arc) so every run is a test of how long you can stay focused.</p>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+// ─── URL params ────────────────────────────────────────────────────────────
+const urlParams = new URLSearchParams(location.search);
+const refScore = urlParams.get('score') ? parseInt(urlParams.get('score'), 10) : null;
+const toastEl = document.getElementById('toast');
+function showToast(msg, duration=3500) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  setTimeout(() => toastEl.classList.remove('show'), duration);
+}
+if (refScore && !isNaN(refScore)) {
+  setTimeout(() => showToast(`🏆 Friend scored ${refScore} — beat it!`), 800);
+}
+
+// ─── Canvas setup ──────────────────────────────────────────────────────────
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const LOGICAL_W = 420;
+const LOGICAL_H = 750;
+let dpr = window.devicePixelRatio || 1;
+
+function resizeCanvas() {
+  dpr = window.devicePixelRatio || 1;
+  const wrapper = document.getElementById('gameWrapper');
+  const ww = Math.min(wrapper.clientWidth, LOGICAL_W);
+  const hh = Math.min(window.innerHeight, LOGICAL_H);
+  const scale = Math.min(ww / LOGICAL_W, hh / LOGICAL_H);
+  canvas.style.width = (LOGICAL_W * scale) + 'px';
+  canvas.style.height = (LOGICAL_H * scale) + 'px';
+  canvas.width = Math.round(LOGICAL_W * scale * dpr);
+  canvas.height = Math.round(LOGICAL_H * scale * dpr);
+  ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+// ─── Constants ─────────────────────────────────────────────────────────────
+const W = LOGICAL_W, H = LOGICAL_H;
+const GEAR_X = W / 2;
+const GEAR_Y_FIRST = H * 0.72;
+const GEAR_SPACING = 210;
+const BASE_GEAR_R = 78;
+const TEETH = 12;
+const PLAYER_R = 11;
+const JUMP_DURATION = 380; // ms
+const CAMERA_EASE = 0.08;
+
+// ─── Seeded RNG ────────────────────────────────────────────────────────────
+function seededRng(seed) {
+  let s = seed ^ 0xdeadbeef;
+  return function() {
+    s = Math.imul(s ^ (s >>> 16), 0x45d9f3b);
+    s = Math.imul(s ^ (s >>> 16), 0x45d9f3b);
+    s = (s ^ (s >>> 16)) >>> 0;
+    return s / 0xffffffff;
+  };
+}
+
+// ─── High Score ─────────────────────────────────────────────────────────────
+let bestScore = parseInt(localStorage.getItem('clankleap_best') || '0', 10);
+
+// ─── State ──────────────────────────────────────────────────────────────────
+let state = 'start'; // 'start' | 'playing' | 'gameover'
+let score = 0;
+let streak = 0;
+let multiplier = 1;
+let hue = 220;
+let camY = 0; // world y of canvas center
+let targetCamY = 0;
+let shakeX = 0, shakeY = 0, shakePower = 0;
+let particles = [];
+let comboPopups = [];
+let gears = [];
+let player = null;
+let jumpState = null; // { from, to, t, startTime }
+let lastTime = 0;
+let bgHue = 260;
+let polarityFlipCount = 0; // remaining gears with flipped rotation
+
+// ─── Gear Generation ────────────────────────────────────────────────────────
+function gearDifficulty(idx) {
+  // returns { arcSize (radians), speed (rad/s), hasHazard, type }
+  const t = Math.max(0, idx - 3); // first 3 are easy
+  const rng = seededRng(idx * 6271 + 13);
+
+  // arc size: starts at 1.4 rad, shrinks to ~0.55 at high score
+  const arcSize = Math.max(0.55, 1.4 - t * 0.012);
+
+  // speed: starts at 0.6 rad/s, rises to ~2.4
+  const speed = Math.min(2.4, 0.6 + t * 0.025);
+
+  // hazard: appears after gear 30, low probability rising
+  const hasHazard = idx > 30 && rng() < Math.min(0.45, (idx - 30) * 0.015);
+
+  // polarity type: 'normal' | 'red' | 'blue'
+  let type = 'normal';
+  if (idx > 5) {
+    const r = rng();
+    if (r < 0.12) type = 'red';
+    else if (r < 0.20) type = 'blue';
+  }
+
+  // initial angle — deterministic
+  const initAngle = rng() * Math.PI * 2;
+
+  // safe arc start angle (relative to gear) — deterministic
+  const safeArcOffset = rng() * Math.PI * 2;
+
+  // hazard wedge position
+  const hazardArcOffset = hasHazard ? rng() * Math.PI * 2 : 0;
+  const hazardArcSize = hasHazard ? 0.35 + rng() * 0.2 : 0;
+
+  return { arcSize, speed, hasHazard, type, initAngle, safeArcOffset, hazardArcOffset, hazardArcSize };
+}
+
+function createGear(idx) {
+  const d = gearDifficulty(idx);
+  return {
+    idx,
+    x: GEAR_X,
+    y: GEAR_Y_FIRST - idx * GEAR_SPACING,
+    r: BASE_GEAR_R,
+    angle: d.initAngle,
+    speed: d.speed,
+    arcSize: d.arcSize,
+    safeArcOffset: d.safeArcOffset,
+    hasHazard: d.hasHazard,
+    hazardArcOffset: d.hazardArcOffset,
+    hazardArcSize: d.hazardArcSize,
+    type: d.type,
+    flipDir: 1, // will be set at runtime
+    squash: 0,  // landing squash animation
+  };
+}
+
+function spawnGears(upTo) {
+  while (gears.length <= upTo + 2) {
+    gears.push(createGear(gears.length));
+  }
+}
+
+// ─── Player ──────────────────────────────────────────────────────────────────
+function createPlayer(gear) {
+  // place on top of gear
+  const angle = gear.angle + gear.safeArcOffset;
+  return {
+    gearIdx: gear.idx,
+    angle: angle, // angle on current gear (world)
+    x: gear.x + Math.cos(angle) * gear.r,
+    y: gear.y + Math.sin(angle) * gear.r,
+    squash: 1,
+    squashT: 0,
+  };
+}
+
+// ─── Landing Evaluation ────────────────────────────────────────────────────
+function normalizeAngle(a) {
+  a = a % (Math.PI * 2);
+  if (a < 0) a += Math.PI * 2;
+  return a;
+}
+
+function angleDiff(a, b) {
+  // signed difference, shortest path
+  let d = normalizeAngle(b - a);
+  if (d > Math.PI) d -= Math.PI * 2;
+  return d;
+}
+
+function evaluateLanding(gear, landAngle) {
+  // safe arc center in world = gear.angle + gear.safeArcOffset (but gear.angle is current rotation)
+  const safeCenter = normalizeAngle(gear.angle + gear.safeArcOffset);
+  const diff = Math.abs(angleDiff(safeCenter, landAngle));
+  const halfArc = gear.arcSize / 2;
+  const perfectZone = halfArc * 0.4;
+
+  // check hazard
+  if (gear.hasHazard) {
+    const hzCenter = normalizeAngle(gear.angle + gear.hazardArcOffset);
+    const hzDiff = Math.abs(angleDiff(hzCenter, landAngle));
+    if (hzDiff < gear.hazardArcSize / 2) return 'hazard';
+  }
+
+  if (diff < perfectZone) return 'perfect';
+  if (diff < halfArc) return 'good';
+  if (diff < halfArc * 1.25) return 'near'; // near miss — survive
+  return 'miss';
+}
+
+// ─── Particles ───────────────────────────────────────────────────────────────
+function spawnParticles(x, y, color, count, speed, size) {
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const spd = speed * (0.5 + Math.random());
+    particles.push({
+      x, y,
+      vx: Math.cos(angle) * spd,
+      vy: Math.sin(angle) * spd,
+      life: 1, decay: 0.025 + Math.random() * 0.02,
+      size: size * (0.5 + Math.random()),
+      color,
+    });
+  }
+}
+
+function spawnComboPopup(x, y, text, color) {
+  comboPopups.push({ x, y, vy: -1.2, life: 1, decay: 0.022, text, color });
+}
+
+// ─── Game Init ────────────────────────────────────────────────────────────────
+function initGame() {
+  score = 0;
+  streak = 0;
+  multiplier = 1;
+  hue = 200;
+  particles = [];
+  comboPopups = [];
+  polarityFlipCount = 0;
+  gears = [];
+  spawnGears(5);
+
+  // apply flip dirs
+  updateFlipDirs();
+
+  camY = GEAR_Y_FIRST;
+  targetCamY = GEAR_Y_FIRST;
+  player = createPlayer(gears[0]);
+  jumpState = null;
+  bgHue = 260;
+}
+
+function updateFlipDirs() {
+  let flip = false;
+  let flipRemaining = 0;
+  for (let i = 0; i < gears.length; i++) {
+    const g = gears[i];
+    if (g.type === 'red') {
+      flip = true;
+      flipRemaining = 5 + Math.floor(i * 0.1); // flip lasts 5 gears
+    } else if (g.type === 'blue') {
+      flip = false;
+      flipRemaining = 0;
+    }
+    g.flipDir = flip ? -1 : 1;
+    if (flip && flipRemaining > 0) flipRemaining--;
+    if (flipRemaining === 0) flip = false;
+  }
+}
+
+// ─── Input ────────────────────────────────────────────────────────────────────
+function handleInput() {
+  if (state === 'start') {
+    state = 'playing';
+    initGame();
+    return;
+  }
+  if (state === 'gameover') {
+    state = 'playing';
+    initGame();
+    return;
+  }
+  if (state === 'playing' && !jumpState) {
+    startJump();
+  }
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  handleInput();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' || e.code === 'Enter') {
+    e.preventDefault();
+    handleInput();
+  }
+});
+
+// ─── Share ────────────────────────────────────────────────────────────────────
+function shareScore(sc) {
+  const url = `https://balinti.github.io/clank-leap/?score=${sc}&ref=share`;
+  const text = `I scored ${sc} on Clank Leap! Can you beat it?`;
+  if (navigator.share) {
+    navigator.share({ title: 'Clank Leap', text, url }).catch(() => {});
+  } else {
+    navigator.clipboard.writeText(url).then(() => {
+      showToast('Link copied to clipboard!');
+    }).catch(() => {
+      showToast('Share: ' + url);
+    });
+  }
+}
+
+// Track share button bounds
+let shareBtnBounds = null;
+canvas.addEventListener('pointerdown', (e) => {
+  if (state === 'gameover' && shareBtnBounds) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = LOGICAL_W / rect.width;
+    const scaleY = LOGICAL_H / rect.height;
+    const cx = (e.clientX - rect.left) * scaleX;
+    const cy = (e.clientY - rect.top) * scaleY;
+    const b = shareBtnBounds;
+    if (cx >= b.x && cx <= b.x + b.w && cy >= b.y && cy <= b.y + b.h) {
+      shareScore(score);
+    }
+  }
+}, { capture: true });
+
+// ─── Jump Logic ───────────────────────────────────────────────────────────────
+function startJump() {
+  const fromGear = gears[player.gearIdx];
+  const toGear = gears[player.gearIdx + 1];
+  if (!toGear) return;
+
+  jumpState = {
+    fromGear,
+    toGear,
+    fromAngle: player.angle,
+    startX: player.x,
+    startY: player.y,
+    startTime: performance.now(),
+  };
+}
+
+function updateJump(now) {
+  if (!jumpState) return;
+  const { fromGear, toGear, startX, startY, startTime } = jumpState;
+  const elapsed = now - startTime;
+  const t = Math.min(1, elapsed / JUMP_DURATION);
+  const ease = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t; // easeInOut
+
+  // arc trajectory
+  const toX = toGear.x + Math.cos(toGear.angle + toGear.safeArcOffset) * toGear.r;
+  const toY = toGear.y + Math.sin(toGear.angle + toGear.safeArcOffset) * toGear.r;
+  const arcHeight = -90;
+  const arcT = Math.sin(t * Math.PI);
+
+  player.x = startX + (toX - startX) * ease;
+  player.y = startY + (toY - startY) * ease + arcHeight * arcT;
+
+  if (t >= 1) {
+    // Landed
+    const landAngle = Math.atan2(player.y - toGear.y, player.x - toGear.x);
+    const result = evaluateLanding(toGear, landAngle);
+
+    if (result === 'miss' || result === 'hazard') {
+      // game over
+      triggerDeath(player.x, player.y);
+    } else {
+      // successful landing
+      score += 1;
+      player.gearIdx = toGear.idx;
+      player.angle = landAngle;
+
+      if (result === 'perfect') {
+        streak++;
+        multiplier = Math.min(3, Math.ceil(streak / 3));
+        score += 2 * multiplier;
+        const col = `hsl(${hue}, 100%, 65%)`;
+        spawnParticles(player.x, toGear.y - camY + H / 2, col, 18, 4, 7);
+        spawnComboPopup(player.x, toGear.y - camY + H / 2 - toGear.r - 20,
+          multiplier > 1 ? `PERFECT ×${multiplier}` : 'PERFECT!', col);
+        shakePower = 3;
+        toGear.squash = 1;
+      } else if (result === 'near') {
+        streak = 0;
+        multiplier = 1;
+        const col = '#ff9944';
+        spawnParticles(player.x, toGear.y - camY + H / 2, col, 8, 2.5, 5);
+        spawnComboPopup(player.x, toGear.y - camY + H / 2 - toGear.r - 20, 'NEAR MISS', col);
+      } else {
+        // good
+        streak++;
+        multiplier = Math.min(3, Math.ceil(streak / 3));
+        const col = `hsl(${hue + 40}, 90%, 65%)`;
+        spawnParticles(player.x, toGear.y - camY + H / 2, col, 10, 3, 5);
+        if (multiplier > 1) {
+          spawnComboPopup(player.x, toGear.y - camY + H / 2 - toGear.r - 20, `×${multiplier}`, col);
+        }
+      }
+
+      if (score > bestScore) {
+        bestScore = score;
+        localStorage.setItem('clankleap_best', bestScore.toString());
+      }
+
+      // place player on gear surface
+      player.x = toGear.x + Math.cos(landAngle) * toGear.r;
+      player.y = toGear.y + Math.sin(landAngle) * toGear.r;
+      player.squashT = 0;
+      player.squash = 0.6;
+
+      // polarity
+      if (toGear.type === 'red') {
+        polarityFlipCount = 5;
+        spawnComboPopup(player.x, toGear.y - camY + H / 2 - toGear.r - 40, 'REVERSED!', '#ff4466');
+      } else if (toGear.type === 'blue') {
+        polarityFlipCount = 0;
+        spawnComboPopup(player.x, toGear.y - camY + H / 2 - toGear.r - 40, 'NORMALISED', '#44aaff');
+      }
+
+      // move camera
+      targetCamY = toGear.y;
+      hue = (hue + 8) % 360;
+
+      spawnGears(player.gearIdx + 5);
+      updateFlipDirs();
+    }
+    jumpState = null;
+  }
+}
+
+function triggerDeath(x, y) {
+  state = 'gameover';
+  shakePower = 18;
+  spawnParticles(x, y - camY + H / 2, '#ff3344', 35, 7, 9);
+  spawnParticles(x, y - camY + H / 2, '#ff8844', 20, 5, 6);
+  jumpState = null;
+}
+
+// ─── Update ───────────────────────────────────────────────────────────────────
+function update(now, dt) {
+  bgHue = (bgHue + 0.05) % 360;
+
+  // update gears
+  for (const g of gears) {
+    g.angle += g.speed * g.flipDir * dt;
+    if (g.squash > 0) g.squash = Math.max(0, g.squash - dt * 3);
+  }
+
+  // camera
+  camY += (targetCamY - camY) * CAMERA_EASE;
+
+  // shake
+  if (shakePower > 0.2) {
+    shakeX = (Math.random() - 0.5) * shakePower * 2;
+    shakeY = (Math.random() - 0.5) * shakePower * 2;
+    shakePower *= 0.82;
+  } else {
+    shakeX = 0; shakeY = 0; shakePower = 0;
+  }
+
+  // player on gear
+  if (state === 'playing' && player && !jumpState) {
+    const g = gears[player.gearIdx];
+    if (g) {
+      player.angle += g.speed * g.flipDir * dt;
+      player.x = g.x + Math.cos(player.angle) * g.r;
+      player.y = g.y + Math.sin(player.angle) * g.r;
+      player.squashT = (player.squashT || 0) + dt;
+      player.squash = 1 + 0.08 * Math.sin(player.squashT * 8);
+    }
+  }
+
+  // jump
+  if (jumpState) updateJump(now);
+
+  // particles
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.15;
+    p.life -= p.decay;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+
+  // combo popups
+  for (let i = comboPopups.length - 1; i >= 0; i--) {
+    const c = comboPopups[i];
+    c.y += c.vy;
+    c.life -= c.decay;
+    if (c.life <= 0) comboPopups.splice(i, 1);
+  }
+}
+
+// ─── Draw ─────────────────────────────────────────────────────────────────────
+function worldToScreen(wy) {
+  return wy - camY + H / 2;
+}
+
+function drawBackground() {
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, `hsl(${bgHue}, 40%, 8%)`);
+  grad.addColorStop(1, `hsl(${(bgHue + 40) % 360}, 35%, 5%)`);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // subtle grid
+  ctx.strokeStyle = `hsla(${bgHue}, 30%, 30%, 0.06)`;
+  ctx.lineWidth = 1;
+  const gridSize = 60;
+  const offY = ((camY % gridSize) + gridSize) % gridSize;
+  for (let y = -gridSize + offY; y < H + gridSize; y += gridSize) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+  for (let x = 0; x < W; x += gridSize) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+}
+
+function drawGear(g, screenY) {
+  const { r, angle, arcSize, safeArcOffset, hasHazard, hazardArcOffset, hazardArcSize, type, squash } = g;
+  const x = g.x;
+  const y = screenY;
+  const sqY = squash > 0 ? 1 - squash * 0.12 : 1;
+  const sqX = squash > 0 ? 1 + squash * 0.06 : 1;
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(sqX, sqY);
+
+  // gear body gradient
+  const grad = ctx.createRadialGradient(0, 0, r * 0.3, 0, 0, r);
+  grad.addColorStop(0, `hsl(${hue}, 20%, 25%)`);
+  grad.addColorStop(1, `hsl(${hue}, 15%, 12%)`);
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fill();
+
+  // gear rim
+  ctx.strokeStyle = `hsl(${hue + 20}, 30%, 35%)`;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // teeth
+  const toothCount = TEETH;
+  const toothH = 10;
+  ctx.fillStyle = `hsl(${hue + 10}, 25%, 30%)`;
+  ctx.strokeStyle = `hsl(${hue + 10}, 25%, 20%)`;
+  ctx.lineWidth = 1;
+  for (let i = 0; i < toothCount; i++) {
+    const a = angle + (i / toothCount) * Math.PI * 2;
+    const ax = Math.cos(a) * r;
+    const ay = Math.sin(a) * r;
+    const bx = Math.cos(a) * (r + toothH);
+    const by = Math.sin(a) * (r + toothH);
+    const spread = 0.12;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a - spread) * r, Math.sin(a - spread) * r);
+    ctx.lineTo(Math.cos(a - spread * 0.4) * (r + toothH), Math.sin(a - spread * 0.4) * (r + toothH));
+    ctx.lineTo(Math.cos(a + spread * 0.4) * (r + toothH), Math.sin(a + spread * 0.4) * (r + toothH));
+    ctx.lineTo(Math.cos(a + spread) * r, Math.sin(a + spread) * r);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // hazard wedge
+  if (hasHazard) {
+    const hzStart = angle + hazardArcOffset - hazardArcSize / 2;
+    const hzEnd = angle + hazardArcOffset + hazardArcSize / 2;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, r + 2, hzStart, hzEnd);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(200, 60, 0, 0.55)';
+    ctx.fill();
+    // hazard pattern lines
+    ctx.save();
+    ctx.clip();
+    ctx.strokeStyle = 'rgba(255, 100, 0, 0.4)';
+    ctx.lineWidth = 2;
+    for (let i = -r * 2; i < r * 2; i += 8) {
+      ctx.beginPath();
+      ctx.moveTo(i, -r * 2);
+      ctx.lineTo(i + r * 2, r * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // safe arc
+  const safeStart = angle + safeArcOffset - arcSize / 2;
+  const safeEnd = angle + safeArcOffset + arcSize / 2;
+  const safeGrad = ctx.createRadialGradient(0, 0, r - 6, 0, 0, r + 4);
+  safeGrad.addColorStop(0, `hsla(${hue + 60}, 100%, 65%, 0.0)`);
+  safeGrad.addColorStop(0.5, `hsla(${hue + 60}, 100%, 65%, 0.7)`);
+  safeGrad.addColorStop(1, `hsla(${hue + 60}, 100%, 65%, 0.0)`);
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.arc(0, 0, r + 3, safeStart, safeEnd);
+  ctx.closePath();
+  ctx.fillStyle = safeGrad;
+  ctx.fill();
+
+  // safe arc border
+  ctx.beginPath();
+  ctx.arc(0, 0, r + 3, safeStart, safeEnd);
+  ctx.strokeStyle = `hsla(${hue + 60}, 100%, 75%, 0.9)`;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  // polarity ring
+  if (type === 'red') {
+    ctx.beginPath();
+    ctx.arc(0, 0, r + 12, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255, 60, 60, 0.7)';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([8, 6]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  } else if (type === 'blue') {
+    ctx.beginPath();
+    ctx.arc(0, 0, r + 12, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(60, 160, 255, 0.7)';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([8, 6]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // center hub
+  const hubGrad = ctx.createRadialGradient(0, 0, 2, 0, 0, 18);
+  hubGrad.addColorStop(0, `hsl(${hue}, 50%, 55%)`);
+  hubGrad.addColorStop(1, `hsl(${hue}, 30%, 20%)`);
+  ctx.beginPath();
+  ctx.arc(0, 0, 18, 0, Math.PI * 2);
+  ctx.fillStyle = hubGrad;
+  ctx.fill();
+  ctx.strokeStyle = `hsl(${hue}, 40%, 45%)`;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // rotation arrow indicator (small arrow for direction hint)
+  const arrowAngle = angle;
+  ctx.save();
+  ctx.rotate(arrowAngle);
+  ctx.strokeStyle = `hsla(${hue}, 80%, 70%, 0.5)`;
+  ctx.lineWidth = 1.5;
+  const ar = 8;
+  ctx.beginPath();
+  ctx.moveTo(ar, 0);
+  ctx.lineTo(ar + 4 * g.flipDir, -3);
+  ctx.lineTo(ar + 4 * g.flipDir, 3);
+  ctx.closePath();
+  ctx.fillStyle = `hsla(${hue}, 80%, 70%, 0.5)`;
+  ctx.fill();
+  ctx.restore();
+
+  ctx.restore();
+}
+
+function drawPlayer(p) {
+  if (!p) return;
+  const sy = worldToScreen(p.y);
+  const sx = p.x;
+  const sqY = p.squash || 1;
+  const sqX = sqY < 1 ? 2 - sqY : 1;
+
+  ctx.save();
+  ctx.translate(sx, sy);
+  ctx.scale(sqX, sqY);
+
+  // glow
+  const glowGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, PLAYER_R * 2.5);
+  glowGrad.addColorStop(0, `hsla(${hue}, 100%, 75%, 0.6)`);
+  glowGrad.addColorStop(1, `hsla(${hue}, 100%, 75%, 0)`);
+  ctx.beginPath();
+  ctx.arc(0, 0, PLAYER_R * 2.5, 0, Math.PI * 2);
+  ctx.fillStyle = glowGrad;
+  ctx.fill();
+
+  // body
+  const bodyGrad = ctx.createRadialGradient(-2, -2, 1, 0, 0, PLAYER_R);
+  bodyGrad.addColorStop(0, `hsl(${hue}, 100%, 80%)`);
+  bodyGrad.addColorStop(1, `hsl(${hue + 40}, 90%, 55%)`);
+  ctx.beginPath();
+  ctx.arc(0, 0, PLAYER_R, 0, Math.PI * 2);
+  ctx.fillStyle = bodyGrad;
+  ctx.fill();
+
+  // outline
+  ctx.strokeStyle = `hsl(${hue}, 100%, 90%)`;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawParticles() {
+  for (const p of particles) {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, p.life);
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+function drawComboPopups() {
+  for (const c of comboPopups) {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, c.life);
+    ctx.fillStyle = c.color;
+    ctx.font = `bold ${14 + (1 - c.life) * 4}px 'Segoe UI', system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText(c.text, c.x, c.y);
+    ctx.restore();
+  }
+}
+
+function drawHUD() {
+  // score
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.beginPath();
+  ctx.roundRect(W / 2 - 55, 12, 110, 44, 10);
+  ctx.fill();
+
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 28px "Segoe UI", system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(score, W / 2, 47);
+
+  // best
+  ctx.fillStyle = 'rgba(255,220,80,0.7)';
+  ctx.font = '12px "Segoe UI", system-ui, sans-serif';
+  ctx.fillText(`BEST ${bestScore}`, W / 2, 64);
+
+  // multiplier
+  if (multiplier > 1) {
+    ctx.save();
+    const mx = W - 28, my = 30;
+    const pulse = 1 + 0.1 * Math.sin(Date.now() * 0.01);
+    ctx.translate(mx, my);
+    ctx.scale(pulse, pulse);
+    ctx.fillStyle = `hsl(${hue}, 100%, 65%)`;
+    ctx.font = 'bold 20px "Segoe UI", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`×${multiplier}`, 0, 6);
+    ctx.restore();
+  }
+
+  // streak
+  if (streak > 2) {
+    ctx.fillStyle = `hsla(${hue + 30}, 90%, 70%, 0.8)`;
+    ctx.font = '11px "Segoe UI", system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`🔥 ${streak} streak`, 14, 30);
+  }
+}
+
+function drawStartScreen() {
+  // overlay
+  ctx.fillStyle = 'rgba(0,0,0,0.55)';
+  ctx.fillRect(0, 0, W, H);
+
+  // title bg pill
+  ctx.fillStyle = 'rgba(255,255,255,0.05)';
+  ctx.beginPath();
+  ctx.roundRect(W / 2 - 140, H * 0.28, 280, 120, 20);
+  ctx.fill();
+
+  // title
+  ctx.fillStyle = `hsl(${hue}, 100%, 72%)`;
+  ctx.font = 'bold 52px "Segoe UI", system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('CLANK', W / 2, H * 0.35);
+  ctx.fillStyle = `hsl(${(hue + 60) % 360}, 100%, 72%)`;
+  ctx.fillText('LEAP', W / 2, H * 0.35 + 55);
+
+  // subtitle
+  ctx.fillStyle = 'rgba(255,255,255,0.6)';
+  ctx.font = '15px "Segoe UI", system-ui, sans-serif';
+  ctx.fillText('POLARITY GEARS', W / 2, H * 0.35 + 85);
+
+  // tap to start pulse
+  const alpha = 0.6 + 0.4 * Math.sin(Date.now() * 0.003);
+  ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+  ctx.font = 'bold 18px "Segoe UI", system-ui, sans-serif';
+  ctx.fillText('Tap to Start', W / 2, H * 0.62);
+
+  // best score
+  if (bestScore > 0) {
+    ctx.fillStyle = 'rgba(255,220,80,0.75)';
+    ctx.font = '14px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(`Best: ${bestScore}`, W / 2, H * 0.62 + 28);
+  }
+
+  // mini how-to
+  ctx.fillStyle = 'rgba(200,200,220,0.55)';
+  ctx.font = '13px "Segoe UI", system-ui, sans-serif';
+  const tips = ['Land on the glowing arc', 'Perfect = bonus + multiplier', 'Red gear reverses rotation'];
+  for (let i = 0; i < tips.length; i++) {
+    ctx.fillText(tips[i], W / 2, H * 0.72 + i * 22);
+  }
+}
+
+function drawGameOver() {
+  ctx.fillStyle = 'rgba(0,0,0,0.65)';
+  ctx.fillRect(0, 0, W, H);
+
+  // panel
+  ctx.fillStyle = 'rgba(255,255,255,0.06)';
+  ctx.beginPath();
+  ctx.roundRect(W / 2 - 150, H * 0.25, 300, 240, 20);
+  ctx.fill();
+  ctx.strokeStyle = `hsla(${hue}, 60%, 55%, 0.4)`;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  ctx.textAlign = 'center';
+
+  // game over text
+  ctx.fillStyle = '#ff4455';
+  ctx.font = 'bold 38px "Segoe UI", system-ui, sans-serif';
+  ctx.fillText('GAME OVER', W / 2, H * 0.32);
+
+  // score
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 64px "Segoe UI", system-ui, sans-serif';
+  ctx.fillText(score, W / 2, H * 0.44);
+
+  ctx.fillStyle = 'rgba(255,220,80,0.8)';
+  ctx.font = '15px "Segoe UI", system-ui, sans-serif';
+  ctx.fillText(`BEST  ${bestScore}`, W / 2, H * 0.44 + 30);
+
+  // tap to retry
+  const alpha = 0.6 + 0.4 * Math.sin(Date.now() * 0.003);
+  ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+  ctx.font = 'bold 18px "Segoe UI", system-ui, sans-serif';
+  ctx.fillText('Tap to Retry', W / 2, H * 0.60);
+
+  // share button
+  const bx = W / 2 - 65, by = H * 0.65, bw = 130, bh = 40;
+  shareBtnBounds = { x: bx, y: by, w: bw, h: bh };
+  ctx.fillStyle = `hsl(${hue}, 70%, 45%)`;
+  ctx.beginPath();
+  ctx.roundRect(bx, by, bw, bh, 20);
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 16px "Segoe UI", system-ui, sans-serif';
+  ctx.fillText('Share Score', W / 2, by + 26);
+}
+
+// ─── Main Loop ─────────────────────────────────────────────────────────────────
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+
+  if (state === 'playing') update(now, dt);
+  else if (state === 'start') {
+    bgHue = (bgHue + 0.05) % 360;
+    hue = (hue + 0.3) % 360;
+  } else if (state === 'gameover') {
+    // keep particles/shake going
+    bgHue = (bgHue + 0.02) % 360;
+    if (shakePower > 0.2) {
+      shakeX = (Math.random() - 0.5) * shakePower * 2;
+      shakeY = (Math.random() - 0.5) * shakePower * 2;
+      shakePower *= 0.82;
+    } else { shakeX = 0; shakeY = 0; }
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx; p.y += p.vy; p.vy += 0.15;
+      p.life -= p.decay;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+  }
+
+  // draw
+  ctx.save();
+  ctx.translate(shakeX, shakeY);
+
+  drawBackground();
+
+  // draw visible gears
+  for (const g of gears) {
+    const sy = worldToScreen(g.y);
+    if (sy < -200 || sy > H + 200) continue;
+    drawGear(g, sy);
+  }
+
+  // draw player
+  if (state === 'playing' || (state === 'gameover' && player)) {
+    drawPlayer(player);
+    if (jumpState) {
+      // draw player at jump position (already updated in player.x/y by updateJump)
+      // player position is updated in update(), just draw it
+    }
+  }
+
+  drawParticles();
+  drawComboPopups();
+
+  if (state === 'playing') drawHUD();
+  if (state === 'start') drawStartScreen();
+  if (state === 'gameover') drawGameOver();
+
+  ctx.restore();
+}
+
+// ─── Boot ──────────────────────────────────────────────────────────────────────
+spawnGears(5);
+updateFlipDirs();
+// Render a dummy gear scene on start screen
+camY = GEAR_Y_FIRST;
+player = { x: gears[0].x, y: gears[0].y, squash: 1, squashT: 0, gearIdx: 0,
+  angle: gears[0].angle + gears[0].safeArcOffset };
+requestAnimationFrame((now) => { lastTime = now; requestAnimationFrame(frame); });
+
+})();
+</script>
+</body>
+</html>
